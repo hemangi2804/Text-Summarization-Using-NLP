@@ -1,0 +1,9 @@
+# Fine-tuning extras - only needed to run `python main.py`, never for serving.
+-r requirements.txt
+
+datasets>=3.0
+evaluate>=0.4
+accelerate>=1.0
+rouge_score>=0.1
+nltk>=3.9
+py7zr>=0.22

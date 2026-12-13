@@ -1,0 +1,45 @@
+# ---------------------------------------------------------------------------
+# TUNING configuration: anything that changes summary quality or training
+# behaviour. Edit freely while experimenting - no Python needs to change.
+# ---------------------------------------------------------------------------
+
+TokenizerArguments:
+  max_input_length: 1024
+  max_target_length: 128
+
+TrainingArguments:
+  num_train_epochs: 1
+  warmup_steps: 500
+  per_device_train_batch_size: 1
+  per_device_eval_batch_size: 1
+  weight_decay: 0.01
+  logging_steps: 10
+  eval_strategy: steps
+  save_steps: 1e6
+  gradient_accumulation_steps: 16
+  learning_rate: 5.0e-5
+
+GenerationArguments:
+  # Beam search quality knobs. Higher num_beams = better but slower.
+  num_beams: 4
+  length_penalty: 1.0
+  no_repeat_ngram_size: 3
+  early_stopping: true
+
+  # Long documents are split into overlapping chunks, each summarised, then
+  # the pieces are stitched together (and re-summarised if still too long).
+  chunk_size_words: 700
+  chunk_overlap_words: 60
+  max_chunks: 40
+
+  # The three buttons in the UI map to these min/max summary token budgets.
+  length_presets:
+    short:
+      min_length: 30
+      max_length: 80
+    medium:
+      min_length: 70
+      max_length: 180
+    long:
+      min_length: 150
+      max_length: 380

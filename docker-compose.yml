@@ -1,0 +1,25 @@
+services:
+  summarizer:
+    build: .
+    image: text-summarizer:1.0.1
+    container_name: text-summarizer
+    ports:
+      - "8000:8000"
+    environment:
+      TS_WARMUP: "1"
+      TS_ENGINE: "auto"
+      TS_LOG_LEVEL: "INFO"
+    volumes:
+      # Persist the downloaded model so restarts do not re-download it.
+      - huggingface-cache:/app/.cache/huggingface
+      - ./logs:/app/logs
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:8000/api/health', timeout=5).status==200 else 1)"]
+      interval: 30s
+      timeout: 10s
+      start_period: 120s
+      retries: 3
+
+volumes:
+  huggingface-cache:

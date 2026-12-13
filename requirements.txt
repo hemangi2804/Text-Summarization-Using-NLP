@@ -1,0 +1,26 @@
+# ---------------------------------------------------------------------------
+# Serving stack - everything needed to run the API and the web UI.
+# Install with:  pip install -r requirements.txt
+# ---------------------------------------------------------------------------
+
+# Web framework and server
+fastapi>=0.115
+uvicorn[standard]>=0.32
+python-multipart>=0.0.12
+jinja2>=3.1
+pydantic>=2.9
+
+# Configuration and numerics
+PyYAML>=6.0
+numpy>=1.26
+
+# Document parsing
+pypdf>=5.1
+python-docx>=1.1
+
+# Abstractive summarisation (transformer models)
+# torch is a large download. For a CPU-only or torch-free install, see
+# the Installation section of README.md (requirements-light.txt).
+torch>=2.5
+transformers>=4.45
+sentencepiece>=0.2
