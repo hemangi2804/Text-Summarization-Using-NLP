@@ -448,8 +448,21 @@
     }
   }
 
+  // ----------------------------------------------------------- header lift
+  // Adds a shadow to the sticky header once the page has scrolled, so the
+  // content clearly passes beneath it. Purely visual: nothing else reads
+  // this class.
+  function initHeaderLift() {
+    const header = document.querySelector(".site-header");
+    if (!header) return;
+    const sync = () => header.classList.toggle("is-scrolled", window.scrollY > 4);
+    window.addEventListener("scroll", sync, { passive: true });
+    sync();
+  }
+
   // ------------------------------------------------------------------- init
   initTheme();
+  initHeaderLift();
   updateInputStats();
   showState("empty");
   checkHealth();
