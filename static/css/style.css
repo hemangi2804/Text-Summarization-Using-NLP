@@ -27,6 +27,15 @@
 
   --sans:  "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   --serif: "Source Serif 4", Georgia, "Times New Roman", serif;
+
+  /* Colour of the halo around a focused input. Kept as its own token because
+     the light tint that works on white is invisible on a dark surface. */
+  --focus-ring: #dbe4ff;
+
+  /* Tells the browser to render its own widgets - scrollbars, the file
+     picker, date pickers - in the matching palette. Without this the
+     scrollbar stays white in dark mode. */
+  color-scheme: light;
 }
 
 [data-theme="dark"] {
@@ -47,6 +56,12 @@
   --danger-soft:   #2d1a19;
   --shadow:    0 1px 2px rgba(0, 0, 0, .3), 0 8px 24px rgba(0, 0, 0, .25);
   --shadow-sm: 0 1px 2px rgba(0, 0, 0, .3);
+
+  /* Translucent blue reads as a glow on a dark surface, where the light
+     theme's pale tint would disappear entirely. */
+  --focus-ring: rgba(108, 141, 255, .3);
+
+  color-scheme: dark;
 }
 
 *, *::before, *::after { box-sizing: border-box; }
@@ -86,7 +101,12 @@ body {
   background: var(--surface);
   border-bottom: 1px solid var(--border);
   position: sticky; top: 0; z-index: 20;
+  transition: box-shadow .2s ease;
 }
+/* app.js adds .is-scrolled once the page has moved, so content visibly
+   passes UNDER the header instead of merely meeting its border. */
+.site-header.is-scrolled { box-shadow: 0 4px 16px rgba(16, 24, 40, .08); }
+[data-theme="dark"] .site-header.is-scrolled { box-shadow: 0 4px 16px rgba(0, 0, 0, .4); }
 .header-inner {
   display: flex; align-items: center; justify-content: space-between;
   gap: 20px; padding-top: 16px; padding-bottom: 16px;
@@ -151,10 +171,19 @@ body {
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius);
-  box-shadow: var(--shadow-sm);
+  box-shadow: var(--shadow);
   padding: 20px;
   display: flex; flex-direction: column; gap: 16px;
 }
+/* Only the output panel carries aria-live, so this lifts the result panel
+   slightly above the input panel without needing an extra class. */
+.panel[aria-live] {
+  box-shadow: 0 1px 2px rgba(16, 24, 40, .06), 0 14px 34px rgba(16, 24, 40, .08);
+}
+[data-theme="dark"] .panel[aria-live] {
+  box-shadow: 0 1px 2px rgba(0, 0, 0, .35), 0 14px 34px rgba(0, 0, 0, .35);
+}
+
 .panel-head {
   display: flex; align-items: center; justify-content: space-between;
   gap: 12px; flex-wrap: wrap;
@@ -187,7 +216,7 @@ body {
 }
 .textarea:focus {
   outline: none; border-color: var(--accent);
-  box-shadow: 0 0 0 3px var(--accent-soft);
+  box-shadow: 0 0 0 3px var(--focus-ring);
 }
 .textarea::placeholder { color: var(--text-muted); }
 
@@ -276,7 +305,13 @@ body {
   background-size: 15px; padding-right: 32px;
 }
 .select:focus { outline: none; border-color: var(--accent);
-  box-shadow: 0 0 0 3px var(--accent-soft); }
+  box-shadow: 0 0 0 3px var(--focus-ring); }
+
+/* The chevron is a background image, so its colour cannot inherit from
+   --text-muted. One override per theme keeps it matching the label text. */
+[data-theme="dark"] .select {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2399a2b0' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+}
 
 /* ---------------------------- Buttons ----------------------------------- */
 .primary-button {
@@ -285,12 +320,22 @@ body {
   background: var(--accent); color: #fff;
   border: none; border-radius: var(--radius-sm);
   font-family: inherit; font-size: .9375rem; font-weight: 600;
-  cursor: pointer; transition: background-color .15s ease, transform .1s ease;
+  cursor: pointer;
+  transition: background-color .15s ease, transform .1s ease, box-shadow .15s ease;
   display: flex; align-items: center; justify-content: center; gap: 10px;
+  box-shadow: 0 1px 2px rgba(16, 24, 40, .1), 0 4px 12px rgba(47, 93, 224, .22);
 }
-.primary-button:hover:not(:disabled) { background: var(--accent-hover); }
-.primary-button:active:not(:disabled) { transform: translateY(1px); }
-.primary-button:disabled { opacity: .6; cursor: not-allowed; }
+.primary-button:hover:not(:disabled) {
+  background: var(--accent-hover);
+  box-shadow: 0 2px 4px rgba(16, 24, 40, .12), 0 8px 20px rgba(47, 93, 224, .3);
+}
+/* Pressing it drops the lift as well as the position, so the button feels
+   like it is being pushed into the page rather than just sliding down. */
+.primary-button:active:not(:disabled) {
+  transform: translateY(1px);
+  box-shadow: 0 1px 2px rgba(16, 24, 40, .12);
+}
+.primary-button:disabled { opacity: .6; cursor: not-allowed; box-shadow: none; }
 
 .spinner {
   display: none;
